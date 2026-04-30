@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const readline = require("node:readline/promises");
 
 const GEO_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
@@ -56,11 +57,13 @@ Usage:
   weather --json places resolve <city>
   weather --json forecast today <city>
   weather --json request get <open-meteo-url>
+  weather --interactive
   weather --help
 
 Examples:
   weather "New York"
   weather --pretty "San Francisco"
+  weather --interactive
   weather --json places search Paris --limit 3
   weather --json forecast today Berlin
 
@@ -75,6 +78,7 @@ function parseArgs(argv) {
     json: false,
     pretty: false,
     help: false,
+    interactive: false,
     args: [],
   };
 
@@ -87,12 +91,48 @@ function parseArgs(argv) {
       options.json = true;
     } else if (arg === "--pretty" || arg === "-p") {
       options.pretty = true;
+    } else if (arg === "--interactive" || arg === "-i") {
+      options.interactive = true;
     } else {
       options.args.push(arg);
     }
   }
 
   return options;
+}
+
+function printBanner() {
+  console.log("╔══════════════════════════════╗");
+  console.log("║      WEATHER OPEN METEO      ║");
+  console.log("╚══════════════════════════════╝");
+}
+
+function isInteractiveTerminal() {
+  return Boolean(process.stdin.isTTY && process.stdout.isTTY);
+}
+
+async function ask(question) {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+  try {
+    return (await rl.question(question)).trim();
+  } finally {
+    rl.close();
+  }
+}
+
+async function runInteractive(options) {
+  if (!isInteractiveTerminal()) {
+    throw new CliError("Interactive mode requires a TTY terminal.", { code: "invalid_args" });
+  }
+  printBanner();
+  const city = await ask("Enter city: ");
+  if (!city) {
+    throw new CliError("City is required.", { code: "invalid_args" });
+  }
+  writeJson(await todayForecast(city), options.pretty);
 }
 
 function takeFlagValue(args, flagName, fallback) {
@@ -306,11 +346,12 @@ async function rawGet(urlText) {
 async function run(options) {
   const args = [...options.args];
 
-  if (options.help || args.length === 0) {
+  if (options.help) {
     printHelp();
-    if (args.length === 0 && !options.help) {
-      process.exitCode = 1;
-    }
+    return;
+  }
+  if (options.interactive || args.length === 0) {
+    await runInteractive(options);
     return;
   }
 
@@ -366,6 +407,7 @@ module.exports = {
   buildForecastUrl,
   buildGeocodeUrl,
   parseArgs,
+  printBanner,
   shapePlace,
   shapeWeather,
   WEATHER_CODES,
