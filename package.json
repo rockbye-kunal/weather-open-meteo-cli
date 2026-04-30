@@ -1,0 +1,15 @@
+{
+  "name": "weather-open-meteo-cli",
+  "version": "1.0.0",
+  "private": true,
+  "bin": {
+    "weather": "./bin/weather.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "weather": "node ./bin/weather.js",
+    "weather:doctor": "node ./bin/weather.js --json doctor"
+  },
+  "dependencies": {}
+}
