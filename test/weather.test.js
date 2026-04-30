@@ -15,7 +15,18 @@ test("parseArgs separates global flags from command args", () => {
     json: true,
     pretty: true,
     help: false,
+    interactive: false,
     args: ["places", "search", "Paris"],
+  });
+});
+
+test("parseArgs supports interactive flags", () => {
+  assert.deepEqual(parseArgs(["-i"]), {
+    json: false,
+    pretty: false,
+    help: false,
+    interactive: true,
+    args: [],
   });
 });
 
