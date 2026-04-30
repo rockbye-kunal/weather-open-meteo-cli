@@ -102,9 +102,12 @@ function parseArgs(argv) {
 }
 
 function printBanner() {
-  console.log("╔══════════════════════════════╗");
-  console.log("║      WEATHER OPEN METEO      ║");
-  console.log("╚══════════════════════════════╝");
+  console.error(" __        __         _   _               ");
+  console.error(" \\ \\      / /__  __ _| |_| |__   ___ _ __ ");
+  console.error("  \\ \\ /\\ / / _ \\/ _` | __| '_ \\ / _ \\ '__|");
+  console.error("   \\ V  V /  __/ (_| | |_| | | |  __/ |   ");
+  console.error("    \\_/\\_/ \\___|\\__,_|\\__|_| |_|\\___|_|   ");
+  console.error("              Open-Meteo CLI               ");
 }
 
 function isInteractiveTerminal() {
@@ -127,7 +130,6 @@ async function runInteractive(options) {
   if (!isInteractiveTerminal()) {
     throw new CliError("Interactive mode requires a TTY terminal.", { code: "invalid_args" });
   }
-  printBanner();
   const city = await ask("Enter city: ");
   if (!city) {
     throw new CliError("City is required.", { code: "invalid_args" });
@@ -391,6 +393,7 @@ async function run(options) {
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
+  if (!options.help) printBanner();
   try {
     await run(options);
   } catch (error) {
